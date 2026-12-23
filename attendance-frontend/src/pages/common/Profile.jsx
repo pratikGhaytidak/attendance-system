@@ -16,7 +16,6 @@ function Profile() {
     const fetchProfileData = async () => {
       const email = localStorage.getItem("email");
       const role = localStorage.getItem("role");
-      console.log("role is ", role);
       const studentId = localStorage.getItem("student_id");
 
       if (!email) {
@@ -33,7 +32,7 @@ function Profile() {
         // const profileData = await profileRes.json();
 
         const profileRes = await fetch(
-          `https://gcekattendance.in/api/common/getProfile.php?email=${encodeURIComponent(email)}`
+          `http://localhost/attendance-system/attendance-backend/api/common/getProfile.php?email=${encodeURIComponent(email)}`
         );
 
         if (!profileRes.ok) {
@@ -52,7 +51,7 @@ function Profile() {
         // Fetch attendance data for students
         if (role === "student" && studentId) {
           const attendanceRes = await fetch(
-            `https://gcekattendance.in/api/student/getStudentAttendance.php?student_id=${studentId}`
+            `http://localhost/attendance-system/attendance-backend/api/student/getStudentAttendance.php?student_id=${studentId}`
           );
           const attendanceData = await attendanceRes.json();
 
@@ -120,8 +119,9 @@ function Profile() {
   useEffect(() => {
     const facultyId = localStorage.getItem("faculty_id");
 
+    // Fetch subjects for faculty
     if ((user?.role === "faculty" || user?.role === "hod" || user?.role === "principal") && facultyId) {
-      fetch(`https://gcekattendance.in/api/faculty/getAssignedSubjects.php?faculty_id=${facultyId}`)
+      fetch(`http://localhost/attendance-system/attendance-backend/api/faculty/getAssignedSubjects.php?faculty_id=${facultyId}`)
         .then((res) => res.json())
         .then((data) => {
           if (data.status) {
@@ -132,6 +132,7 @@ function Profile() {
     }
   }, [user]);
 
+  //Icon 
   const getRoleIcon = (role) => {
     switch (role?.toLowerCase()) {
       case "principal":
@@ -147,6 +148,7 @@ function Profile() {
     }
   };
 
+  //Icon Color
   const getRoleColor = (role) => {
     switch (role?.toLowerCase()) {
       case "principal":
@@ -198,7 +200,14 @@ function Profile() {
     );
   }
 
+
   const shouldShowImage = user.profile_image && !imageError;
+  //console.log("should show image", shouldShowImage);
+  //console.log("image",user.profile_image);
+  //console.log("img error: ", imageError);
+  //console.error(imageError);
+  //Nase url
+  const IMAGE_BASE_URL = "http://localhost/attendance-system/attendance-backend/";
 
   return (
     <div className="profile-container-new">
@@ -259,14 +268,26 @@ function Profile() {
           <div className="profile-avatar-new">
             <div className="avatar-ring-new">
               {shouldShowImage ? (
-                <img
-                  src={`/${user.profile_image}`}
-                  alt={user.name || "Profile"}
-                  className="profile-image"
-                  onError={() => setImageError(true)}
-                />
+             
+              // For Localhost: 
+              <img
+                src={`${IMAGE_BASE_URL}${user.profile_image}`}
+                alt={user.name || "Profile"}
+                className="profile-image"
+                onError={(e) => {
+                  console.error("Image failed to load:", e.target.src);
+                  setImageError(true);
+                }}
+              />
+              // For live: 
+              // <img
+              //   src={`/${user.profile_image}`}
+              //   alt={user.name || "Profile"}
+              //   className="profile-image"
+              //   onError={() => setImageError(true)}
+              // />
               ) : (
-                <div className="avatar-icon-new">{getRoleIcon(user.role)}</div>
+              <div className="avatar-icon-new">{getRoleIcon(user.role)}</div>
               )}
             </div>
 

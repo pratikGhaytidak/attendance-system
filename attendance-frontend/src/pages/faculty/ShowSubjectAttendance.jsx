@@ -13,7 +13,7 @@ function ShowSubjectAttendance() {
 
   useEffect(() => {
     fetch(
-      `https://gcekattendance.in/api/attendance/getAttendanceBySubject.php?subject_id=${id}`
+      `http://localhost/attendance-system/attendance-backend/api/attendance/getAttendanceBySubject.php?subject_id=${id}`
     )
       .then((res) => res.json())
       .then((data) => {

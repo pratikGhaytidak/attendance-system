@@ -10,7 +10,7 @@ function StudentDashboard() {
     const email = localStorage.getItem("email");
 
     fetch(
-      `https://gcekattendance.in/api/student/getStudentByEmail.php?email=${email}`
+      `http://localhost/attendance-system/attendance-backend/api/student/getStudentByEmail.php?email=${email}`
     )
       .then((res) => res.json())
       .then((data) => {

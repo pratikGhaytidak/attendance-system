@@ -37,14 +37,13 @@ if (!$conn) {
     ]);
     exit();
 }
-$json_data = file_get_contents('php://input');
 
 // ---------------- GET DATA ----------------
 $name = $_POST['name'] ?? '';
 $roll_no = $_POST['roll_no'] ?? '';
 $department_id = $_POST['department_id'] ?? '';
 $year = $_POST['year'] ?? '';
-$practical_batch = $_POST['batch'] ?? null;
+$batch = $_POST['batch'] ?? '';
 $email = $_POST['email'] ?? '';
 $faculty_id = $_POST['faculty_id'] ?? null;
 
@@ -112,9 +111,9 @@ if (isset($_FILES['student_image']) && $_FILES['student_image']['error'] === 0) 
 
 // ---------------- INSERT ----------------
 $sql = "INSERT INTO students 
-(name, roll_no, department_id, year, batch, password, email)
+(name, roll_no, department_id, year, batch, password, email, student_image)
 VALUES 
-('$name', '$roll_no', '$department_id', '$year', '$practical_batch', '$password', '$email')";
+('$name', '$roll_no', '$department_id', '$year', '$batch', '$password', '$email', '$student_image_name')";
 
 if (mysqli_query($conn, $sql)) {
     echo json_encode([

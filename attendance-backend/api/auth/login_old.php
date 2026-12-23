@@ -1,13 +1,17 @@
 <?php
-
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 include("../cors.php");
+include "../db.php";
+
 // handle preflight request
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-include "../db.php";
+
 
 // rest of your code...
 $data = json_decode(file_get_contents("php://input"));
@@ -68,7 +72,7 @@ if ($result->num_rows > 0) {
     ];
 
     // ✅ If HOD, fetch department
-    if ($row['role'] == ('hod' || 'da')) {
+    if ($row['role'] == 'hod') {
         $faculty_id = $row['id'];
 
         $deptQuery = "SELECT id,name FROM departments WHERE hod_id = '$faculty_id'";
