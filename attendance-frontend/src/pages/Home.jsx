@@ -57,7 +57,7 @@ function Home() {
         <h1 className={styles.homeTitle}>Attendance System</h1>
 
         <p className={styles.homeSubtitle}>
-          Welcome! Please login or register to continue.
+          Welcome! Please login to continue.
         </p>
 
         <div className={styles.buttonContainer}>
@@ -68,12 +68,12 @@ function Home() {
             Login
           </button>
 
-          <button
+          {/* <button
             className={styles.registerBtn}
             onClick={() => navigate("/register")}
           >
             Register
-          </button>
+          </button> */}
         </div>
       </div>
     </div>

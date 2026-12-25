@@ -212,58 +212,7 @@ function Profile() {
   return (
     <div className="profile-container-new">
       <div className="profile-grid-new">
-        {/* Left Column - Profile Card */}
-        {/* <div className="profile-card-left-new">
-          <div className="profile-avatar-new">
-            <div className="avatar-ring-new">
-              <div className="avatar-icon-new">{getRoleIcon(user.role)}</div>
-            </div>
-            <h2>{user.name}</h2>
-            <span
-              className="role-badge-new"
-              style={{ background: `${getRoleColor(user.role)}20`, color: getRoleColor(user.role) }}
-            >
-              {user.role?.toUpperCase() || "USER"}
-            </span>
-    
-            {user.role === "student" && attendance && (
-              <div className="profile-stats-new">
-                <div className="stat-item-new">
-                  <div className="stat-number-new">{attendance.overall}%</div>
-                  <div className="stat-label-new">Attendance</div>
-                </div>
-
-                <div className="stat-divider-new"></div>
-
-                <div className="stat-item-new">
-                  <div className="stat-number-new">{attendance.totalSubjects}</div>
-                  <div className="stat-label-new">Subjects</div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="profile-contact-new">
-            <h4>Contact Information</h4>
-            <div className="contact-item-new">
-              <span className="contact-icon-new">📧</span>
-              <div>
-                <div className="contact-label-new">Email Address</div>
-                <div className="contact-value-new">{user.email}</div>
-              </div>
-            </div>
-            {user.phone && (
-              <div className="contact-item-new">
-                <span className="contact-icon-new">📞</span>
-                <div>
-                  <div className="contact-label-new">Phone Number</div>
-                  <div className="contact-value-new">{user.phone}</div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div> */}
-
+         {/* Left Column */}
         <div className="profile-card-left-new">
           <div className="profile-avatar-new">
             <div className="avatar-ring-new">
@@ -358,14 +307,15 @@ function Profile() {
             >
               🎓 Academic
             </button>
-            {user.role === "student" && (
+            {/* Attendance Tab in Student Profile */}
+            {/* {user.role === "student" && (
               <button
                 className={`tab-btn-new ${activeTab === "attendance" ? "active" : ""}`}
                 onClick={() => setActiveTab("attendance")}
               >
                 📊 Attendance
               </button>
-            )}
+            )} */}
             <button
               className={`tab-btn-new ${activeTab === "settings" ? "active" : ""}`}
               onClick={() => setActiveTab("settings")}

@@ -1,3 +1,4 @@
+
 <?php
 
 include("../cors.php");
@@ -8,7 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
 
 include "../db.php";
 
-// Debug ON (IMPORTANT)
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 $data = json_decode(file_get_contents("php://input"));
@@ -31,9 +31,17 @@ foreach ($data as $attendance) {
     $subject_id = $attendance->subject_id ?? null;
     $faculty_id = $attendance->faculty_id ?? null;
     $date = $attendance->date ?? null;
+    $time_slot_id = $attendance->time_slot_id ?? null;
     $status = $attendance->status ?? null;
 
-    if (!$student_id || !$subject_id || !$faculty_id || !$date || !$status) {
+    if (
+        !$student_id ||
+        !$subject_id ||
+        !$faculty_id ||
+        !$date ||
+        !$time_slot_id ||
+        !$status
+    ) {
         $response[] = [
             "student_id" => $student_id,
             "status" => "skipped",
@@ -42,31 +50,49 @@ foreach ($data as $attendance) {
         continue;
     }
 
-    $sql = "INSERT INTO attendance 
-            (student_id, subject_id, faculty_id, date, status)
-            VALUES 
-            ('$student_id','$subject_id','$faculty_id','$date','$status')";
+    $stmt = $conn->prepare(
+        "INSERT INTO attendance
+        (student_id, subject_id, faculty_id, date, time_slot_id, status)
+        VALUES (?, ?, ?, ?, ?, ?)"
+    );
 
-    if ($conn->query($sql) === TRUE) {
+    $stmt->bind_param(
+        "iiisis",
+        $student_id,
+        $subject_id,
+        $faculty_id,
+        $date,
+        $time_slot_id,
+        $status
+    );
+
+    try {
+        $stmt->execute();
+
         $inserted++;
+
         $response[] = [
             "student_id" => $student_id,
             "status" => "inserted"
         ];
-    } else {
+
+    } catch (mysqli_sql_exception $e) {
+
         $response[] = [
             "student_id" => $student_id,
             "status" => "error",
-            "error" => $conn->error
+            "error" => $e->getMessage()
         ];
     }
+
+    $stmt->close();
 }
 
-// ✅ FINAL RESPONSE
 echo json_encode([
     "status" => $inserted > 0 ? "success" : "error",
     "inserted" => $inserted,
     "total" => $total,
     "data" => $response
 ]);
+
 ?>

@@ -161,15 +161,16 @@ function Login() {
             Back
           </button>
         </form>
-        {/* ✅ Forgot Password Link */}
-        <Link to="/forgot-password"
+        {/* ✅ Forgot Password Link path: to="/forgot-password" */}
+        <Link onClick={() => alert("Sorry, Feature coming soon")}
           className={styles.forgotLink}
         >
           Forgot Password?
         </Link>
 
         <p className={styles.registerLink}>
-          Don't have an account? <Link to="/register">Register</Link>
+          {/* Don't have an account? <Link to="/register">Register</Link> */}
+          Don't have an account? <Link onClick={() => alert("Registration not allowed this time, Contact Admin")}>Register</Link>
         </p>
       </div>
     </div>

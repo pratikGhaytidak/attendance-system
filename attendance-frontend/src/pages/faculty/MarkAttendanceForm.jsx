@@ -6,31 +6,52 @@ import "./MarkAttendanceForm.css";
 function MarkAttendanceForm() {
   const navigate = useNavigate();
 
-
+  const [timeSlots, setTimeSlots] = useState([]);
   const [subjects, setSubjects] = useState([]);
+
   const [formData, setFormData] = useState({
     subject_id: "",
     type: "lecture",
-    date: new Date().toISOString().split("T")[0]
+    date: new Date().toISOString().split("T")[0],
+    time_slot_id: ""
   });
 
-  // 🔥 Get faculty data (later from login)
   const facultyId = localStorage.getItem("faculty_id");
   const facultyName = localStorage.getItem("name") || "Faculty";
 
-  // ✅ Fetch subjects of faculty
+  // Fetch subjects assigned to faculty
   useEffect(() => {
     if (!facultyId) return;
 
-    fetch(`http://localhost/attendance-system/attendance-backend/api/subject/getSubjects.php?faculty_id=${facultyId}`)
-      .then(res => res.json())
-      .then(data => {
+    fetch(
+      `http://localhost/attendance-system/attendance-backend/api/subject/getSubjects.php?faculty_id=${facultyId}`
+    )
+      .then((res) => res.json())
+      .then((data) => {
         setSubjects(data);
       })
-      .catch(err => console.log(err));
+      .catch((err) => console.error("Error loading subjects:", err));
+
   }, [facultyId]);
 
-  // ✅ Handle form submit
+  // Fetch available time slots
+  useEffect(() => {
+    fetch(
+      "http://localhost/attendance-system/attendance-backend/api/attendance/getTimeSlots.php"
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status === "success") {
+          setTimeSlots(data.data);
+        }
+      })
+      .catch((err) => {
+        console.error("Error loading time slots:", err);
+      });
+
+  }, []);
+
+  // Handle form submission
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -39,39 +60,65 @@ function MarkAttendanceForm() {
       return;
     }
 
-    // 🔥 Find selected subject details
+    if (!formData.time_slot_id) {
+      alert("Please select time slot");
+      return;
+    }
+
+    // Find selected subject
     const selectedSubject = subjects.find(
-      (sub) => sub.id === formData.subject_id
+      (sub) => String(sub.id) === String(formData.subject_id)
     );
 
-    // ✅ Navigate to attendance page with all data
+    if (!selectedSubject) {
+      alert("Invalid subject selected");
+      return;
+    }
+
+    // Navigate to attendance page
     navigate(
-      `/mark-attendance/${formData.subject_id}/${selectedSubject.department_id}/${selectedSubject.year}`,
+      `/mark-attendance/${formData.subject_id}/${selectedSubject.department_id}/${selectedSubject.year}/${formData.time_slot_id}`,
       {
         state: {
           subject_name: selectedSubject.name,
           type: formData.type,
-          date: formData.date,   // ✅ already passing
-          faculty_name: facultyName
+          date: formData.date,
+          faculty_name: facultyName,
+          time_slot_id: formData.time_slot_id
         }
       }
     );
   };
+
+  // Get day name
   const getDayName = (dateString) => {
-    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const dateObj = new Date(dateString);
+    const days = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ];
+
+    const dateObj = new Date(dateString + "T00:00:00");
+
     return days[dateObj.getDay()];
   };
 
   return (
     <div className="attendance-form">
+
       <h1>Take Attendance</h1>
 
       <form onSubmit={handleSubmit}>
-        {/* Faculty */}
-        {/* <p><strong>Faculty:</strong> {facultyName}</p> */}
+
+        {/* Faculty and Date */}
         <div className="form-header">
+
           <div className="header-row">
+
             <h2>{facultyName} 👨‍🏫</h2>
 
             <div className="date-section">
@@ -80,52 +127,81 @@ function MarkAttendanceForm() {
               </span>
             </div>
 
-
             <input
               type="date"
               value={formData.date}
               onChange={(e) =>
-                setFormData({ ...formData, date: e.target.value })
+                setFormData({
+                  ...formData,
+                  date: e.target.value
+                })
               }
               className="date-picker"
             />
+
           </div>
+
         </div>
 
         {/* Subject Dropdown */}
         <label>Select Subject:</label>
+
         <select
           value={formData.subject_id}
           onChange={(e) =>
-            setFormData({ ...formData, subject_id: e.target.value })
+            setFormData({
+              ...formData,
+              subject_id: e.target.value
+            })
           }
         >
           <option value="">-- Select Subject --</option>
+
           {subjects.map((sub) => (
             <option key={sub.id} value={sub.id}>
               {sub.name}
             </option>
           ))}
+
         </select>
 
-        {/* Type */}
-        <label>Type:</label>
+        {/* Time Slot Dropdown */}
+        <label>Select Time Slot:</label>
+
         <select
-          value={formData.type}
+          value={formData.time_slot_id}
           onChange={(e) =>
-            setFormData({ ...formData, type: e.target.value })
+            setFormData({
+              ...formData,
+              time_slot_id: e.target.value
+            })
           }
         >
-          <option value="lecture">Lecture</option>
-          <option value="practical">Practical</option>
+          <option value="">-- Select Time Slot --</option>
+
+          {timeSlots.map((slot) => (
+            <option key={slot.id} value={slot.id}>
+              {slot.start_time.slice(0, 5)} - {slot.end_time.slice(0, 5)}
+            </option>
+          ))}
+
         </select>
 
-        {/* Date */}
-        <p><strong>Date:</strong> {formData.date}</p>
+        {/* Date Display */}
+        <p>
+          <strong>Date:</strong> {formData.date}
+        </p>
 
-        {/* Submit */}
-        <button type="submit">Start Attendance</button>
+        {/* Start Attendance */}
+        <button
+          type="submit"
+          disabled={timeSlots.length === 0 || subjects.length === 0}
+        >
+          Start Attendance
+        </button>
+
       </form>
+
     </div>
   );
 }

@@ -111,7 +111,7 @@ function AppRoutes() {
         }
       />
       <Route
-        path="/mark-attendance/:subject_id/:departmentId/:year"
+        path="/mark-attendance/:subject_id/:departmentId/:year/:time_slot_id"
         element={
           <ProtectedRoute role="faculty">
             <Layout> <MarkAttendance2 /> </Layout>
