@@ -1,131 +1,234 @@
+
 <?php
-include("../cors.php");
-include "../db.php";
+
+require_once("../cors.php");
+require_once("../db.php");
 
 header("Content-Type: application/json");
 
-// 🔥 SHOW ERRORS (for debugging)
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+function sendResponse($status, $message, $httpCode = 200) {
+    http_response_code($httpCode);
+    echo json_encode([
+        "status" => $status,
+        "message" => $message
+    ]);
+    exit();
+}
 
-// 🔥 CATCH FATAL ERRORS
-register_shutdown_function(function () {
-    $error = error_get_last();
-    if ($error !== NULL) {
-        echo json_encode([
-            "status" => "error",
-            "message" => "Fatal Error: " . $error['message']
-        ]);
-    }
-});
-
-// ---------------- REQUEST CHECK ----------------
+// 1. Request validation
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode([
-        "status" => "error",
-        "message" => "Invalid request method"
-    ]);
-    exit();
+    sendResponse("error", "Invalid request method", 405);
 }
 
-// ---------------- DB CHECK ----------------
-if (!$conn) {
-    echo json_encode([
-        "status" => "error",
-        "message" => "Database connection failed"
-    ]);
-    exit();
+// 2. Authenticate faculty using HttpOnly cookie
+if (empty($_COOKIE["auth_token"])) {
+    sendResponse("error", "Authentication required", 401);
 }
 
-// ---------------- GET DATA ----------------
-$name = $_POST['name'] ?? '';
-$roll_no = $_POST['roll_no'] ?? '';
-$department_id = $_POST['department_id'] ?? '';
-$year = $_POST['year'] ?? '';
-$batch = $_POST['batch'] ?? '';
-$email = $_POST['email'] ?? '';
-$faculty_id = $_POST['faculty_id'] ?? null;
+$tokenHash = hash("sha256", $_COOKIE["auth_token"]);
 
-// ✅ Plain password (NO HASH)
+$stmt = $conn->prepare(
+    "SELECT user_type, user_id
+     FROM auth_tokens
+     WHERE token_hash = ? AND expires_at > UTC_TIMESTAMP()
+     LIMIT 1"
+);
+
+$stmt->bind_param("s", $tokenHash);
+$stmt->execute();
+
+$authResult = $stmt->get_result();
+$authenticatedUser = $authResult->fetch_assoc();
+$stmt->close();
+
+if (!$authenticatedUser) {
+    sendResponse("error", "Invalid or expired session", 401);
+}
+
+if ($authenticatedUser["user_type"] !== "faculty") {
+    sendResponse("error", "Only faculty can add students", 403);
+}
+
+$facultyId = (int)$authenticatedUser["user_id"];
+
+// 3. Get submitted data
+$name = trim($_POST['name'] ?? '');
+$rollNo = trim($_POST['roll_no'] ?? '');
+$classId = (int)($_POST['class_id'] ?? 0);
+$batch = trim($_POST['batch'] ?? '');
+$email = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
 
-// ---------------- VALIDATION ----------------
 if (
-    empty($name) ||
-    empty($roll_no) ||
-    empty($department_id) ||
-    empty($year) ||
-    empty($password) ||
-    empty($email)
+    $name === '' ||
+    $rollNo === '' ||
+    $classId <= 0 ||
+    $password === '' ||
+    $email === ''
 ) {
-    echo json_encode([
-        "status" => "error",
-        "message" => "Required fields are missing"
-    ]);
-    exit();
+    sendResponse("error", "Required fields are missing", 400);
 }
 
-// ---------------- DUPLICATE CHECK ----------------
-$checkRoll = mysqli_query($conn, "SELECT id FROM students WHERE roll_no='$roll_no'");
-if ($checkRoll && mysqli_num_rows($checkRoll) > 0) {
-    echo json_encode([
-        "status" => "error",
-        "message" => "Roll number already exists"
-    ]);
-    exit();
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    sendResponse("error", "Invalid email address", 400);
 }
 
-// ---------------- IMAGE OPTIONAL ----------------
-$student_image_name = null;
+// 4. Verify that this faculty member is assigned to the selected class
+$stmt = $conn->prepare(
+    "SELECT id, department_id, year
+     FROM classes
+     WHERE id = ? AND class_teacher_id = ?
+     LIMIT 1"
+);
 
-if (isset($_FILES['student_image']) && $_FILES['student_image']['error'] === 0) {
-    $target_dir = "../../student_images/";
+$stmt->bind_param("ii", $classId, $facultyId);
+$stmt->execute();
 
-    if (!is_dir($target_dir)) {
-        mkdir($target_dir, 0777, true);
+$classResult = $stmt->get_result();
+$class = $classResult->fetch_assoc();
+$stmt->close();
+
+if (!$class) {
+    sendResponse(
+        "error",
+        "You are not authorized to add students to this class",
+        403
+    );
+}
+
+// Department and year are taken from the database.
+// Frontend values are not trusted.
+$departmentId = (int)$class['department_id'];
+$year = $class['year'];
+
+// 5. Check duplicate roll number
+$stmt = $conn->prepare(
+    "SELECT id FROM students WHERE roll_no = ? LIMIT 1"
+);
+
+$stmt->bind_param("s", $rollNo);
+$stmt->execute();
+
+if ($stmt->get_result()->num_rows > 0) {
+    $stmt->close();
+    sendResponse("error", "Roll number already exists");
+}
+
+$stmt->close();
+
+// 6. Check duplicate email
+$stmt = $conn->prepare(
+    "SELECT id FROM students WHERE email = ? LIMIT 1"
+);
+
+$stmt->bind_param("s", $email);
+$stmt->execute();
+
+if ($stmt->get_result()->num_rows > 0) {
+    $stmt->close();
+    sendResponse("error", "Email already exists");
+}
+
+$stmt->close();
+
+// 7. Image upload
+$profileImageName = null;
+
+if (isset($_FILES['profile_image'])) {
+
+    if ($_FILES['profile_image']['error'] !== UPLOAD_ERR_OK) {
+        sendResponse("error", "Image upload failed");
     }
 
-    $ext = strtolower(pathinfo($_FILES["student_image"]["name"], PATHINFO_EXTENSION));
-    $allowed = ["jpg", "jpeg", "png", "gif"];
+    $tmpFile = $_FILES['profile_image']['tmp_name'];
 
-    if (!in_array($ext, $allowed)) {
-        echo json_encode([
-            "status" => "error",
-            "message" => "Invalid image type"
-        ]);
-        exit();
+    $imageInfo = getimagesize($tmpFile);
+
+    if ($imageInfo === false) {
+        sendResponse("error", "Invalid image file");
     }
 
-    $student_image_name = time() . "." . $ext;
-    $target_file = $target_dir . $student_image_name;
+    $mimeTypes = [
+        "image/jpeg" => "jpg",
+        "image/png" => "png",
+        "image/gif" => "gif"
+    ];
 
-    if (!move_uploaded_file($_FILES["student_image"]["tmp_name"], $target_file)) {
-        echo json_encode([
-            "status" => "error",
-            "message" => "Image upload failed"
-        ]);
-        exit();
+    $mimeType = $imageInfo['mime'];
+
+    if (!isset($mimeTypes[$mimeType])) {
+        sendResponse("error", "Only JPG, PNG and GIF images are allowed");
+    }
+
+    $ext = $mimeTypes[$mimeType];
+
+    $targetDir = "../../profile_images/";
+
+    if (!is_dir($targetDir)) {
+        mkdir($targetDir, 0755, true);
+    }
+
+    $profileImageName = bin2hex(random_bytes(16)) . "." . $ext;
+
+    $targetFile = $targetDir . $profileImageName;
+
+    if (!move_uploaded_file($tmpFile, $targetFile)) {
+        sendResponse("error", "Image upload failed");
     }
 }
 
-// ---------------- INSERT ----------------
-$sql = "INSERT INTO students 
-(name, roll_no, department_id, year, batch, password, email, student_image)
-VALUES 
-('$name', '$roll_no', '$department_id', '$year', '$batch', '$password', '$email', '$student_image_name')";
+// 8. Hash student password
+$hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-if (mysqli_query($conn, $sql)) {
-    echo json_encode([
-        "status" => "success",
-        "message" => "Student added successfully"
-    ]);
+if ($hashedPassword === false) {
+    if ($profileImageName) {
+        unlink($targetDir . $profileImageName);
+    }
+
+    sendResponse("error", "Password processing failed", 500);
+}
+
+// 9. Insert student with verified class details
+$stmt = $conn->prepare(
+    "INSERT INTO students
+     (name, roll_no, class_id, department_id, year, batch,
+      password, email, profile_image)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+);
+
+$stmt->bind_param(
+    "ssiisssss",
+    $name,
+    $rollNo,
+    $classId,
+    $departmentId,
+    $year,
+    $batch,
+    $hashedPassword,
+    $email,
+    $profileImageName
+);
+
+if ($stmt->execute()) {
+
+    $stmt->close();
+    $conn->close();
+
+    sendResponse("success", "Student added successfully");
+
 } else {
-    echo json_encode([
-        "status" => "error",
-        "message" => "SQL Error: " . mysqli_error($conn)
-    ]);
+
+    $error = $stmt->error;
+
+    $stmt->close();
+
+    if ($profileImageName && file_exists($targetDir . $profileImageName)) {
+        unlink($targetDir . $profileImageName);
+    }
+
+    $conn->close();
+
+    sendResponse("error", "Unable to add student: " . $error, 500);
 }
 
-exit();
 ?>

@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import HomeRedirect from "../components/common/HomeRedirect";
 
 // Pages
 import AdminDashboard from "../pages/dashboard/AdminDashboard";
@@ -21,7 +22,7 @@ import MyAttendance from "../pages/student/MyAttendance";
 import EditAttendance from "../pages/faculty/EditAttendance";
 import ManageFaculty from "../pages/hod/ManageFaculty";
 import Profile from "../pages/common/Profile";
-import Managestudents from "../pages/hod/Managestudents";
+import Managestudents from "../pages/faculty/Managestudents";
 import Reports from "../pages/faculty/Reports";
 import AddFaculty from "../pages/hod/AddFaculty";
 import AssignSubject from "../pages/hod/AssignSubject";
@@ -46,7 +47,8 @@ import DaDashboard from "../pages/dashboard/DaDashboard";
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      {/* <Route path="/" element={<Home />} /> */}
+      <Route path="/" element={<HomeRedirect />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
@@ -127,7 +129,7 @@ function AppRoutes() {
       />
       <Route
         path="/view-attendance"
-        element={<ProtectedRoute role={"faculty" | "hod"}>
+        element={<ProtectedRoute role={["faculty", "hod"]}>
           <Layout> <ViewAttendance /> </Layout>
         </ProtectedRoute>
 
@@ -183,7 +185,7 @@ function AppRoutes() {
       <Route
         path="/profile"
         element={
-          <ProtectedRoute role={"hod" | "student" | "faculty" | "principal" | "admin"}>
+          <ProtectedRoute role={["hod", "student", "faculty", "principal", "admin"]}>
             <Layout><Profile /></Layout>
           </ProtectedRoute>
         }
@@ -191,7 +193,7 @@ function AppRoutes() {
       <Route
         path="/edit-profile"
         element={
-          <ProtectedRoute role={"hod" | "student" | "faculty" | "principal" | "admin"}>
+          <ProtectedRoute role={["hod", "student", "faculty", "principal", "admin"]}>
             <Layout><EditProfile /></Layout>
           </ProtectedRoute>
         }
@@ -199,7 +201,7 @@ function AppRoutes() {
       <Route
         path="/manage-students"
         element={
-          <ProtectedRoute role={"hod" | "faculty"}>
+          <ProtectedRoute role={["hod", "faculty"]}>
             <Layout><Managestudents /></Layout>
           </ProtectedRoute>
         }
@@ -207,7 +209,7 @@ function AppRoutes() {
       <Route
         path="/reports"
         element={
-          <ProtectedRoute role={"faculty" | "hod"}>
+          <ProtectedRoute role={["faculty", "hod"]}>
             <Layout><Reports /></Layout>
           </ProtectedRoute>
         }
@@ -255,7 +257,7 @@ function AppRoutes() {
       <Route
         path="/show-subject-attendance/:id"
         element={
-          <ProtectedRoute role={"faculty" | "hod"}>
+          <ProtectedRoute role={["faculty", "hod"]}>
             <Layout><ShowSubjectAttendance /></Layout>
           </ProtectedRoute>
         }
@@ -279,7 +281,7 @@ function AppRoutes() {
       <Route
         path="/update-student/:id"
         element={
-          <ProtectedRoute role="faculty">
+          <ProtectedRoute role={["faculty", "hod"]}>
             <Layout><UpdateStudent /></Layout>
           </ProtectedRoute>
         }
@@ -287,7 +289,7 @@ function AppRoutes() {
       <Route
         path="/change-password"
         element={
-          <ProtectedRoute role={"hod" | "student" | "faculty" | "principal" | "admin"}>
+          <ProtectedRoute role={["hod", "student", "faculty", "principal", "admin"]}>
             <Layout><ChangePassword /></Layout>
           </ProtectedRoute>
         }

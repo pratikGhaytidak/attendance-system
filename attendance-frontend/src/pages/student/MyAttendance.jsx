@@ -8,7 +8,7 @@ function StudentAttendance() {
 
   const fetchAttendance = () => {
     const studentId = localStorage.getItem("student_id");
-    console.log("student_id is",studentId);
+    console.log("student_id is", studentId);
     if (!studentId) {
       setError("Student ID missing. Please log in.");
       setLoading(false);
@@ -42,7 +42,7 @@ function StudentAttendance() {
             });
           }
           const subject = subjectMap.get(subjectName);
-          
+
           // Normalize status: accept "Present", "present", "P", "1", true
           const statusRaw = record.status;
           let isPresent = false;
@@ -53,7 +53,7 @@ function StudentAttendance() {
           } else if (typeof statusRaw === "boolean") {
             isPresent = statusRaw;
           }
-          
+
           subject.records.push({ date: record.date, status: isPresent ? "Present" : "Absent" });
           subject.total++;
           if (isPresent) subject.presentCount++;
@@ -95,7 +95,7 @@ function StudentAttendance() {
   return (
     <div className="attendance-dashboard">
       <div className="dashboard-header">
-        <h1>📖 My Attendance</h1>
+        <h1><span className="heading-icon">📖</span> My Attendance</h1>
         <p>Track your presence across all subjects</p>
       </div>
 

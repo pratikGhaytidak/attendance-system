@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import "./ManageClasses.css";
 
@@ -8,6 +9,7 @@ function ManageClasses() {
     const [facultyList, setFacultyList] = useState([]);
 
     const [formData, setFormData] = useState({
+        name: "",
         year: "",
         academic_year: "",
         class_teacher_id: "",
@@ -92,6 +94,7 @@ function ManageClasses() {
 
     const resetForm = () => {
         setFormData({
+            name: "",
             year: "",
             academic_year: "",
             class_teacher_id: "",
@@ -102,7 +105,11 @@ function ManageClasses() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!formData.year || !formData.academic_year) {
+        if (
+            !formData.name ||
+            !formData.year ||
+            !formData.academic_year
+        ) {
             setMessage("Please fill all required fields");
             return;
         }
@@ -113,6 +120,7 @@ function ManageClasses() {
 
             const payload = {
                 id: editId,
+                name: formData.name,
                 department_id: departmentId,
                 year: formData.year,
                 academic_year: formData.academic_year,
@@ -156,6 +164,7 @@ function ManageClasses() {
     const handleEdit = (item) => {
         setEditId(item.id);
         setFormData({
+            name: item.name || "",
             year: item.year,
             academic_year: item.academic_year,
             class_teacher_id: item.class_teacher_id || "",
@@ -178,9 +187,27 @@ function ManageClasses() {
             {message && <p>{message}</p>}
 
             <form onSubmit={handleSubmit} className="manage-classes-form">
+
+                <div>
+                    <label>Class Name</label>
+                    <input
+                        type="text"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        placeholder="e.g. TY IT 26"
+                        required
+                    />
+                </div>
+
                 <div>
                     <label>Year</label>
-                    <select name="year" value={formData.year} onChange={handleChange}>
+                    <select
+                        name="year"
+                        value={formData.year}
+                        onChange={handleChange}
+                        required
+                    >
                         <option value="">Select Year</option>
                         <option value="1">1st Year</option>
                         <option value="2">2nd Year</option>
@@ -197,6 +224,7 @@ function ManageClasses() {
                         value={formData.academic_year}
                         onChange={handleChange}
                         placeholder="2026-27"
+                        required
                     />
                 </div>
 
@@ -216,7 +244,7 @@ function ManageClasses() {
                     </select>
                 </div>
 
-                <button type="submit">
+                <button type="submit" disabled={loading}>
                     {editId ? "Update Class" : "Add Class"}
                 </button>
 
@@ -240,6 +268,7 @@ function ManageClasses() {
                     <thead>
                         <tr>
                             <th>ID</th>
+                            <th>Class Name</th>
                             <th>Year</th>
                             <th>Academic Year</th>
                             <th>Class Teacher</th>
@@ -250,12 +279,19 @@ function ManageClasses() {
                         {classes.map((item) => (
                             <tr key={item.id}>
                                 <td>{item.id}</td>
+                                <td>{item.name}</td>
                                 <td>{item.year}</td>
                                 <td>{item.academic_year}</td>
-                                <td>{item.class_teacher_name || "Not Assigned"}</td>
                                 <td>
-                                    <button onClick={() => handleEdit(item)}>Edit</button>
-                                    <button onClick={() => handleDelete(item.id)}>Delete</button>
+                                    {item.class_teacher_name || "Not Assigned"}
+                                </td>
+                                <td>
+                                    <button onClick={() => handleEdit(item)}>
+                                        Edit
+                                    </button>
+                                    <button onClick={() => handleDelete(item.id)}>
+                                        Delete
+                                    </button>
                                 </td>
                             </tr>
                         ))}

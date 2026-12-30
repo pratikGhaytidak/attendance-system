@@ -264,7 +264,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Empty State */
@@ -319,36 +321,95 @@
   cursor: pointer;
 }
 
+/* Student Search Section */
+.ms-search-section {
+  margin-bottom: 25px;
+  width: 100%;
+}
+
+.ms-search-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ms-search-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.ms-search-control .search-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 15px;
+  background: #ffffff;
+}
+
+.ms-search-clear {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 0.6rem;
+  background: #fff1df;
+  color: #ea580c;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ms-search-clear:hover {
+  background: #fed7aa;
+}
+
+.ms-search-count {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+
 /* Responsive */
 @media (max-width: 768px) {
   .ms-container {
     padding: 15px;
   }
-  
+
   .ms-header {
     flex-wrap: wrap;
   }
-  
+
   .ms-grid {
     grid-template-columns: 1fr;
     gap: 15px;
   }
-  
+
   .search-bar {
     flex-direction: column;
   }
-  
+
   .filter-select {
     width: 100%;
   }
-  
+
   .card-actions {
     flex-wrap: wrap;
   }
-  
+
   .card-action-btn {
     flex: 1;
     min-width: 70px;
+  }
+
+  .ms-search-control {
+    flex-wrap: wrap;
+  }
+
+  .ms-search-control .search-input {
+    width: 100%;
   }
 }
 

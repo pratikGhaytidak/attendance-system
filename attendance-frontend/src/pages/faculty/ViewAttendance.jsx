@@ -141,7 +141,7 @@ function ViewAttendance() {
                                 {g.date}
                             </p>
 
-                            <p>
+                            <p className={styles.date}>
                                 {g.start_time && g.end_time
                                     ? `${g.start_time} - ${g.end_time}`
                                     : "Time slot unavailable"}

@@ -8,12 +8,16 @@ $subject_id = $_GET['subject_id'] ?? '';
 
 // ✅ Updated query with JOIN
 $sql = "SELECT 
-            attendance.*, 
+            attendance.*,
+            ts.start_time,
+            ts.end_time,
             students.name AS student_name, 
             subjects.name AS subject_name
         FROM attendance
         JOIN students ON attendance.student_id = students.id
         JOIN subjects ON attendance.subject_id = subjects.id
+        LEFT JOIN time_slots ts
+        ON attendance.time_slot_id = ts.id
         WHERE attendance.faculty_id = '$faculty_id'";
         
 // Optional filters

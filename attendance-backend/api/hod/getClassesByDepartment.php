@@ -23,9 +23,9 @@ if (empty($department_id)) {
 $sql = "SELECT 
             c.id,
             c.department_id,
+            c.name,
             d.name AS department_name,
             c.year,
-            c.batch,
             c.academic_year,
             c.class_teacher_id,
             f.name AS class_teacher_name
@@ -33,7 +33,7 @@ $sql = "SELECT
         INNER JOIN departments d ON c.department_id = d.id
         LEFT JOIN faculty f ON c.class_teacher_id = f.id
         WHERE c.department_id = ?
-        ORDER BY c.academic_year DESC, c.year ASC, c.batch ASC";
+        ORDER BY c.academic_year DESC, c.year ASC";
 
 $stmt = $conn->prepare($sql);
 

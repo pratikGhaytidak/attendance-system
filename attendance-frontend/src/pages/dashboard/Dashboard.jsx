@@ -70,28 +70,6 @@ function FacultyDashboard() {
     fetchAttendance();
   }, []);
 
-  // useEffect(() => {
-  //   const facultyId = localStorage.getItem("faculty_id");
-
-  //   if (!facultyId) return;
-
-  //   fetch(`http://localhost/attendance-system/attendance-backend/api/faculty/getClassTeacher.php?faculty_id=${facultyId}`)
-  //     .then((res) => res.json())
-  //     .then((data) => {
-  //       if (data.isClassTeacher) {
-  //         localStorage.setItem("isClassTeacher", "true");
-  //         localStorage.setItem("class_department", data.department_id);
-  //         localStorage.setItem("class_year", data.year);
-  //         localStorage.setItem("class_department_name", data.department_name);
-  //       } else {
-  //         localStorage.setItem("isClassTeacher", "false");
-  //         localStorage.removeItem("class_department");
-  //         localStorage.removeItem("class_year");
-  //       }
-  //     })
-  //     .catch((err) => console.log(err));
-  // }, []);
-
   useEffect(() => {
     const facultyId = localStorage.getItem("faculty_id");
 
@@ -168,21 +146,6 @@ function FacultyDashboard() {
           </button>
         </div>
       </div>
-
-      {/* <div className="subjects-section">
-        <h2>Your Subjects</h2>
-        <div className="subjects-container">
-          {subjects.length > 0 ? (
-            subjects.map((sub) => (
-              <div key={sub.id} className="subject-card">
-                <h3>{sub.name}</h3>
-              </div>
-            ))
-          ) : (
-            <p>No subjects found</p>
-          )}
-        </div>
-      </div> */}
       <div className="subjects-section">
         <h2>Your Subjects</h2>
 

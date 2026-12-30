@@ -1,4 +1,5 @@
-/* Header layout - left title, right group */
+
+/* Header layout */
 .header {
   display: flex;
   justify-content: space-between;
@@ -9,6 +10,26 @@
   z-index: 10;
 }
 
+/* Left side: Hamburger + Title */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+}
+
+/* Hamburger button - hidden on desktop */
+.hamburger-btn {
+  display: none;
+  border: none;
+  background: transparent;
+  color: #ea580c;
+  font-size: 27px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
 /* Right side container (name + profile icon) */
 .header-right {
   display: flex;
@@ -16,7 +37,7 @@
   gap: 1rem;
 }
 
-/* User name style - appears on right side */
+/* User name */
 .user-name {
   margin: 0;
   font-size: 1rem;
@@ -31,13 +52,13 @@
   text-overflow: ellipsis;
 }
 
-/* Profile container remains relative for dropdown */
+/* Profile container */
 .profile-container {
   position: relative;
   cursor: pointer;
 }
 
-/* Profile icon (unchanged) */
+/* Profile icon */
 .profile-icon {
   width: 40px;
   height: 40px;
@@ -52,14 +73,22 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Hover animation on icon */
+.header-profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+/* Hover animation */
 .profile-container:hover .profile-icon,
 .profile-container:active .profile-icon {
   transform: scale(1.05);
   box-shadow: 0 2px 8px rgba(237, 112, 3, 0.3);
 }
 
-/* Dropdown remains the same */
+/* Profile dropdown */
 .profile-dropdown {
   position: absolute;
   top: 50px;
@@ -73,7 +102,8 @@
   opacity: 0;
   visibility: hidden;
   transform: translateY(-8px) scale(0.96);
-  transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+  transition: opacity 0.2s ease, visibility 0.2s ease,
+    transform 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
   transform-origin: top right;
 }
 
@@ -105,17 +135,80 @@
   border-bottom: 1px solid #f0f0f0;
 }
 
-/* Responsive adjustments */
+/* ==================================
+   MOBILE RESPONSIVE HEADER
+================================== */
+
 @media (max-width: 768px) {
-  .user-name {
-    max-width: 120px;
-    font-size: 0.85rem;
-    padding: 0.2rem 0.6rem;
-  }
-  .header-right {
-    gap: 0.5rem;
-  }
+
   .header {
-    padding: 0 1rem;
+    padding: 12px 15px;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 1002;
+  }
+
+  /* Show hamburger */
+  .hamburger-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    gap: 10px;
+  }
+
+  /* Header title */
+  .header-left h1 {
+    font-size: 1.25rem;
+    white-space: nowrap;
+  }
+
+  /* Username */
+  .user-name {
+    max-width: 115px;
+    font-size: 0.75rem;
+    padding: 5px 8px;
+  }
+
+  .header-right {
+    gap: 8px;
+  }
+
+  /* Profile icon */
+  .profile-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+}
+
+/* Extra small mobile screens */
+@media (max-width: 380px) {
+
+  .header {
+    padding: 10px;
+  }
+
+  .header-left {
+    gap: 6px;
+  }
+
+  .header-left h1 {
+    font-size: 1.05rem;
+  }
+
+  .user-name {
+    max-width: 85px;
+    font-size: 0.7rem;
+  }
+
+  .header-right {
+    gap: 5px;
   }
 }

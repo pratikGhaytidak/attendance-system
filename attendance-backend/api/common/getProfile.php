@@ -1,125 +1,124 @@
+
 <?php
 include "../db.php";
 include "../cors.php";
 
-// Handle preflight
+header("Content-Type: application/json");
+
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
+    exit;
 }
 
-// Get email from URL
-$email = $_GET['email'] ?? "";
+$email = $_GET['email'] ?? '';
 
-// Validation
-if (!$email) {
+if (empty($email)) {
     echo json_encode([
-        "status" => false,
+        "status" => "error",
         "message" => "Email is required"
     ]);
-    exit();
+    exit;
 }
 
-/* =========================
-   CHECK STUDENT TABLE
-   ========================= */
-$stmt = $conn->prepare("
-    SELECT 
+// Function to execute prepared queries safely
+function fetchProfile($conn, $sql, $email) {
+    $stmt = $conn->prepare($sql);
+
+    if (!$stmt) {
+        error_log("SQL Prepare Error: " . $conn->error);
+        return false;
+    }
+
+    $stmt->bind_param("s", $email);
+
+    if (!$stmt->execute()) {
+        error_log("SQL Execute Error: " . $stmt->error);
+        $stmt->close();
+        return false;
+    }
+
+    $result = $stmt->get_result();
+    $data = $result ? $result->fetch_assoc() : false;
+
+    $stmt->close();
+
+    return $data;
+}
+
+// 1. Check Student
+$sql = "
+    SELECT
         s.id,
         s.name,
         s.email,
-        s.password,
+        s.phone,
         s.batch,
         s.year,
         d.name AS department,
-        CASE 
-            WHEN s.student_image IS NOT NULL AND s.student_image != '' 
-            THEN CONCAT('student_images/', s.student_image)
-            ELSE NULL
+        CASE
+            WHEN s.profile_image IS NULL OR s.profile_image = ''
+            THEN NULL
+            ELSE CONCAT('profile_images/', s.profile_image)
         END AS profile_image,
         'student' AS role
     FROM students s
     LEFT JOIN departments d ON s.department_id = d.id
     WHERE s.email = ?
-");
+";
 
-$stmt->bind_param("s", $email);
-$stmt->execute();
-$result = $stmt->get_result();
+$user = fetchProfile($conn, $sql, $email);
 
-if ($result->num_rows > 0) {
-    echo json_encode([
-        "status" => true,
-        "data" => $result->fetch_assoc()
-    ]);
-    exit();
+// 2. Check Faculty / HOD
+if (!$user) {
+    $sql = "
+        SELECT
+            f.id,
+            f.name,
+            f.email,
+            f.phone,
+            d.name AS department,
+            CASE
+                WHEN f.profile_image IS NULL OR f.profile_image = ''
+                THEN NULL
+                ELSE CONCAT('profile_images/', f.profile_image)
+            END AS profile_image,
+            f.role
+        FROM faculty f
+        LEFT JOIN departments d ON f.department_id = d.id
+        WHERE f.email = ?
+    ";
+
+    $user = fetchProfile($conn, $sql, $email);
 }
 
-/* =========================
-   CHECK FACULTY / HOD / PRINCIPAL
-   ========================= */
-$stmt = $conn->prepare("
-    SELECT 
-        f.id,
-        f.name,
-        f.email,
-        d.name AS department,
-        CASE 
-            WHEN f.faculty_image IS NOT NULL AND f.faculty_image != '' 
-            THEN CONCAT('student_images/', f.faculty_image)
-            ELSE NULL
-        END AS profile_image,
-        f.role
-    FROM faculty f
-    LEFT JOIN departments d ON f.department_id = d.id
-    WHERE f.email = ?
-");
+// 3. Check Admin
+if (!$user) {
+    $sql = "
+        SELECT
+            id,
+            name,
+            email,
+            NULL AS phone,
+            NULL AS department,
+            NULL AS profile_image,
+            'admin' AS role
+        FROM admin
+        WHERE email = ?
+    ";
 
-$stmt->bind_param("s", $email);
-$stmt->execute();
-$result = $stmt->get_result();
-
-if ($result->num_rows > 0) {
-    echo json_encode([
-        "status" => true,
-        "data" => $result->fetch_assoc()
-    ]);
-    exit();
+    $user = fetchProfile($conn, $sql, $email);
 }
 
-/* =========================
-   CHECK ADMIN
-   ========================= */
-$stmt = $conn->prepare("
-    SELECT 
-        id,
-        name,
-        email,
-        NULL AS profile_image,
-        'admin' AS role
-    FROM admin
-    WHERE email = ?
-");
-
-$stmt->bind_param("s", $email);
-$stmt->execute();
-$result = $stmt->get_result();
-
-if ($result->num_rows > 0) {
+// Response
+if ($user) {
     echo json_encode([
-        "status" => true,
-        "data" => $result->fetch_assoc()
+        "status" => "success",
+        "data" => $user
     ]);
-    exit();
+} else {
+    echo json_encode([
+        "status" => "error",
+        "message" => "User not found or database query failed"
+    ]);
 }
 
-/* =========================
-   USER NOT FOUND
-   ========================= */
-echo json_encode([
-    "status" => false,
-    "message" => "User not found"
-]);
-
-$conn->close();
 ?>

@@ -1,63 +1,101 @@
+
+import { useState, useEffect } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 function Layout({ children }) {
   const role = localStorage.getItem("role");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  // Close sidebar when switching back to desktop width
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 768) {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Prevent background scrolling while mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
 
   return (
     <div className="layout">
-      <Header />
+      <Header onMenuClick={() => setMenuOpen((prev) => !prev)} />
 
       <div className="main">
-        <div className="sidebar"> 
+
+        {/* Mobile overlay */}
+        {menuOpen && (
+          <div
+            className="sidebar-overlay"
+            onClick={closeMenu}
+          />
+        )}
+
+        {/* Sidebar */}
+        <div className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
           <h3>Menu</h3>
 
           {/* Admin Menu */}
           {role === "admin" && (
             <>
-              <Link to="/admin-dashboard">Dashboard</Link>
-              <Link to="/manage-students">Manage Students</Link>
-              <Link to="/manage-faculty">Manage Faculty</Link>
+              <NavLink to="/admin-dashboard" onClick={closeMenu}>Dashboard</NavLink>
+              <NavLink to="/manage-students" onClick={closeMenu}>Manage Students</NavLink>
+              <NavLink to="/manage-faculty" onClick={closeMenu}>Manage Faculty</NavLink>
             </>
           )}
-          
+
+          {/* Principal Menu */}
           {role === "principal" && (
             <>
-             <Link to="/principal-dashboard">Dashboard</Link>
-              <Link to="/manage-hod">Manage Hod</Link>
-              <Link to="/principal-faculty-directory">Manage Faculties</Link>
-              <Link to="/principal-student-viewer">Display All Students</Link>
-              
+              <NavLink to="/principal-dashboard" onClick={closeMenu}>Dashboard</NavLink>
+              <NavLink to="/manage-hod" onClick={closeMenu}>Manage Hod</NavLink>
+              <NavLink to="/principal-faculty-directory" onClick={closeMenu}>Manage Faculties</NavLink>
+              <NavLink to="/principal-student-viewer" onClick={closeMenu}>Display All Students</NavLink>
             </>
           )}
 
           {/* Faculty Menu */}
           {role === "faculty" && (
             <>
-              <Link to="/dashboard">Dashboard</Link>
-              <Link to="/mark-attendance-form">Take Attendance</Link>
-              <Link to="/add-student">Add Student</Link>
-              <Link to="/manage-students">Manage Student</Link>
-              <Link to="/reports">Reports</Link>
+              <NavLink to="/dashboard" onClick={closeMenu}>Dashboard</NavLink>
+              <NavLink to="/mark-attendance-form" onClick={closeMenu}>Take Attendance</NavLink>
+              <NavLink to="/add-student" onClick={closeMenu}>Add Student</NavLink>
+              <NavLink to="/manage-students" onClick={closeMenu}>Manage Student</NavLink>
+              <NavLink to="/reports" onClick={closeMenu}>Reports</NavLink>
             </>
           )}
 
           {/* Student Menu */}
           {role === "student" && (
             <>
-              <Link to="/student-dashboard">Dashboard</Link>
-              <Link to="/my-attendance">My Attendance</Link>
+              <NavLink to="/student-dashboard" onClick={closeMenu}>Dashboard</NavLink>
+              <NavLink to="/my-attendance" onClick={closeMenu}>My Attendance</NavLink>
             </>
           )}
-          {/* Student Menu */}
+
+          {/* HOD Menu */}
           {role === "hod" && (
             <>
-              <Link to="/hod-dashboard">Dashboard</Link>
-              <Link to="/manage-faculty">Manage Faculties</Link>
-              <Link to="/manage-classes">Manage Classes</Link>
-              <Link to="/display-students">Display All Students</Link>
-              <Link to="/reports">Reports</Link>
+              <NavLink to="/hod-dashboard" onClick={closeMenu}>Dashboard</NavLink>
+              <NavLink to="/manage-faculty" onClick={closeMenu}>Manage Faculties</NavLink>
+              <NavLink to="/manage-classes" onClick={closeMenu}>Manage Classes</NavLink>
+              <NavLink to="/display-students" onClick={closeMenu}>Display All Students</NavLink>
+              <NavLink to="/reports" onClick={closeMenu}>Reports</NavLink>
             </>
           )}
         </div>
@@ -66,11 +104,10 @@ function Layout({ children }) {
           {children}
         </div>
       </div>
+
       <Footer />
     </div>
   );
 }
 
 export default Layout;
-
-

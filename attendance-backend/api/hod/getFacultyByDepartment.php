@@ -13,7 +13,7 @@ if (!$dept_id) {
 }
 
 // ✅ Only ACTIVE faculty
-$sql = "SELECT id, name, email, faculty_image
+$sql = "SELECT id, name, email, profile_image
         FROM faculty 
         WHERE department_id = '$dept_id'
         AND status = 'active'

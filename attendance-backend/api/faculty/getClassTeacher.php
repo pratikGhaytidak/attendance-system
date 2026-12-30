@@ -17,7 +17,6 @@ $faculty_id = $_GET['faculty_id'];
 $query = "SELECT 
             c.department_id,
             c.year,
-            c.batch,
             c.academic_year,
             d.name AS department_name
           FROM classes c
@@ -47,7 +46,6 @@ if ($result->num_rows > 0) {
         "department_id" => $row['department_id'],
         "department_name" => $row['department_name'],
         "year" => $row['year'],
-        "batch" => $row['batch'],
         "academic_year" => $row['academic_year']
     ]);
 } else {

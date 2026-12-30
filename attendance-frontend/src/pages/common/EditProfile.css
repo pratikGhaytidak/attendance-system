@@ -27,6 +27,11 @@
   box-shadow: 0 25px 40px -12px rgba(245, 158, 11, 0.15);
   border-color: #fcd34d;
 }
+.required-star {
+    color: red;
+    font-weight: bold;
+    margin-left: 3px;
+} 
 
 .editprofile-app .editprofile-header {
   text-align: center;
@@ -53,6 +58,17 @@
 
 .editprofile-app .form-group {
   margin-bottom: 1.2rem;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+}
+
+.form-row .form-group {
+    flex: 1;
+    min-width: 0;
 }
 
 .editprofile-app label {
@@ -216,4 +232,8 @@
   .editprofile-app .form-actions button {
     width: 100%;
   }
+  .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
 }

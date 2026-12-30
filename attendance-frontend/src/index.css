@@ -145,6 +145,24 @@ body {
   background-clip: text;
   color: transparent;
 }
+.dashboard-header h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  background: linear-gradient(
+    135deg,
+    var(--primary-orange) 0%,
+    var(--primary-orange-dark) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dashboard-header h1 .heading-icon {
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: initial;
+}
 
 /* Logout button - Orange (matches submit button) */
 .logout-btn {
@@ -214,6 +232,7 @@ body {
   border-left: 3px solid var(--primary-orange);
   font-weight: 600;
 }
+
 
 /* Content - Matches card background */
 .content {
@@ -290,62 +309,130 @@ h1, h2, h3, h4, h5, h6, p, span {
   line-height: 1.3;
 }
 
+
 /* Responsive Design */
+
+/* Desktop layout remains unchanged */
+.main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Mobile sidebar overlay */
+.sidebar-overlay {
+  display: none;
+}
+
 @media (max-width: 768px) {
+
+  /* Main content */
   .main {
-    flex-direction: column;
-  }
-  
-  .sidebar {
+    display: block;
     width: 100%;
-    min-height: auto;
+    min-width: 0;
+  }
+
+  .content {
+    width: 100%;
+    min-width: 0;
     padding: 15px;
   }
-  
+
+  /* Mobile slide-out sidebar */
+  .sidebar {
+    position: fixed;
+    top: 65px;
+    left: 0;
+    bottom: 0;
+
+    width: min(280px, 85vw);
+    height: calc(100dvh - 65px);
+    min-height: 0;
+
+    padding: 20px 0;
+    background: #ffffff;
+
+    z-index: 1001;
+
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+
+    overflow-y: auto;
+    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Show sidebar when hamburger is clicked */
+  .sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  /* Sidebar links */
   .sidebar a {
-    display: inline-block;
-    padding: 8px 15px;
-    margin: 3px;
-    border-radius: 8px;
-  }
-  
-  .sidebar a:hover {
-    padding-left: 15px;
-  }
-  
-  .header {
+    display: block;
+    width: auto;
+    margin: 3px 10px;
     padding: 12px 20px;
-    flex-direction: column;
-    gap: 10px;
-    text-align: center;
   }
-  
+
+  .sidebar a:hover {
+    padding-left: 25px;
+  }
+
+  /* Background overlay */
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    top: 65px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 1000;
+  }
+
+  /* Footer */
   .footer {
     flex-direction: column;
     gap: 8px;
     text-align: center;
     padding: 12px 20px;
   }
-  
+
   .footer-center {
     order: -1;
   }
-  
+
+  /* Home page */
   .button-container {
     flex-direction: column;
     align-items: center;
     gap: 12px;
   }
-  
+
   .home-container {
     margin-top: 60px;
     padding: 0 20px;
   }
-  
+
   .home-title {
     font-size: 28px;
   }
 }
+
+/* Smaller mobile screens */
+@media (max-width: 380px) {
+  .content {
+    padding: 10px;
+  }
+}
+
 
 /* Scrollbar Styling - Orange Theme */
 ::-webkit-scrollbar {

@@ -28,10 +28,6 @@
   transition: transform 0.2s ease;
 }
 
-.profile-card-left-new:hover {
-  transform: translateY(-4px);
-}
-
 /* Avatar Section */
 .profile-avatar-new {
   text-align: center;

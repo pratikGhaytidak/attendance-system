@@ -212,33 +212,35 @@ function Profile() {
   return (
     <div className="profile-container-new">
       <div className="profile-grid-new">
-         {/* Left Column */}
+        {/* Left Column */}
         <div className="profile-card-left-new">
           <div className="profile-avatar-new">
             <div className="avatar-ring-new">
               {shouldShowImage ? (
-             
-              // For Localhost: 
-              <img
-                src={`${IMAGE_BASE_URL}${user.profile_image}`}
-                alt={user.name || "Profile"}
-                className="profile-image"
-                onError={(e) => {
-                  console.error("Image failed to load:", e.target.src);
-                  setImageError(true);
-                }}
-              />
-              // For live: 
-              // <img
-              //   src={`/${user.profile_image}`}
-              //   alt={user.name || "Profile"}
-              //   className="profile-image"
-              //   onError={() => setImageError(true)}
-              // />
+
+                // For Localhost: 
+                <img
+                  src={`${IMAGE_BASE_URL}${user.profile_image}`}
+                  alt={user.name || "Profile"}
+                  className="profile-image"
+                  onError={(e) => {
+                    console.error("Image failed to load:", e.target.src);
+                    setImageError(true);
+                  }}
+                />
+                // For live: 
+                // <img
+                //   src={`/${user.profile_image}`}
+                //   alt={user.name || "Profile"}
+                //   className="profile-image"
+                //   onError={() => setImageError(true)}
+                // />
               ) : (
-              <div className="avatar-icon-new">{getRoleIcon(user.role)}</div>
+                <div className="avatar-icon-new">{getRoleIcon(user.role)} </div>
+                
               )}
             </div>
+           
 
             <h2>{user.name}</h2>
 
@@ -280,15 +282,29 @@ function Profile() {
               </div>
             </div>
 
-            {user.phone && (
-              <div className="contact-item-new">
-                <span className="contact-icon-new">📞</span>
-                <div>
-                  <div className="contact-label-new">Phone Number</div>
+            <div className="contact-item-new">
+              <span className="contact-icon-new">📞</span>
+              <div>
+                <div className="contact-label-new">Phone Number</div>
+
+                {user.phone ? (
                   <div className="contact-value-new">{user.phone}</div>
-                </div>
+                ) : (
+                  <button
+                    onClick={() => navigate("/edit-profile")}
+                    style={{
+                      border: "none",
+                      background: "none",
+                      padding: 0,
+                      color: "#2563eb",
+                      cursor: "pointer"
+                    }}
+                  >
+                    Add phone number
+                  </button>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
 

@@ -4,14 +4,16 @@ import "./ManageFaculty.css";
 
 function ManageFaculty() {
   const navigate = useNavigate();
-  const [faculty, setFaculty] = useState([]);
 
-  // ✅ Get department id safely
+  const [faculty, setFaculty] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Get department ID
   const deptId = parseInt(localStorage.getItem("department_id"));
 
   console.log("Department id:", deptId);
 
-  // 🔹 Fetch faculty
+  // Fetch faculty
   const getFaculty = async () => {
     if (!deptId) {
       console.error("Department ID missing");
@@ -27,11 +29,11 @@ function ManageFaculty() {
 
       console.log("API Response:", data);
 
-      // ✅ Handle both response formats
+      // Handle both response formats
       if (Array.isArray(data)) {
         setFaculty(data);
       } else if (data.status) {
-        setFaculty(data.data);
+        setFaculty(data.data || []);
       } else {
         setFaculty([]);
       }
@@ -40,14 +42,22 @@ function ManageFaculty() {
     }
   };
 
-  // ✅ Run when deptId is available
+  // Run when department ID is available
   useEffect(() => {
     if (deptId) {
       getFaculty();
     }
   }, [deptId]);
 
-  // 🔹 Delete faculty
+  // Search faculty by name
+  const filteredFaculty = faculty.filter((f) => {
+    const search = searchTerm.trim().toLowerCase();
+    const facultyName = (f.name || "").toLowerCase();
+
+    return facultyName.includes(search);
+  });
+
+  // Delete faculty
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm("Delete this faculty?");
     if (!confirmDelete) return;
@@ -61,7 +71,7 @@ function ManageFaculty() {
 
       if (data.status) {
         alert(data.message);
-        getFaculty(); // refresh
+        getFaculty();
       } else {
         alert(data.message || "Delete failed");
       }
@@ -70,7 +80,7 @@ function ManageFaculty() {
     }
   };
 
-  // 🔹 Edit faculty
+  // Edit faculty
   const handleEdit = (id) => {
     navigate(`/edit-faculty-form/${id}`);
   };
@@ -113,14 +123,17 @@ function ManageFaculty() {
 
   return (
     <div className="manage-faculty-page">
-      {/* 🔹 Header */}
+
+      {/* Header */}
       <div className="manage-faculty-header">
         <div className="header-badge">Faculty Management</div>
         <h1>Manage Faculty</h1>
-        <p>Handle faculty records and subject assignments from one place</p>
+        <p>
+          Handle faculty records and subject assignments from one place
+        </p>
       </div>
 
-      {/* 🔹 Cards */}
+      {/* Management Cards */}
       <div className="manage-faculty-grid">
         {cards.map((card, index) => (
           <div
@@ -154,9 +167,41 @@ function ManageFaculty() {
         ))}
       </div>
 
-      {/* 🔥 Faculty Table */}
+      {/* Faculty Table */}
       <div className="faculty-table-container">
         <h2>Faculty List</h2>
+
+        {/* Search Bar */}
+        <div className="faculty-search-section">
+          <label htmlFor="faculty-search">
+            Search Faculty by Name
+          </label>
+
+          <div className="faculty-search-control">
+            <input
+              id="faculty-search"
+              type="text"
+              className="faculty-search-input"
+              placeholder="Enter faculty name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+
+            {searchTerm && (
+              <button
+                type="button"
+                className="faculty-search-clear"
+                onClick={() => setSearchTerm("")}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <p className="faculty-search-count">
+            Showing {filteredFaculty.length} of {faculty.length} faculty
+          </p>
+        </div>
 
         <table className="faculty-table">
           <thead>
@@ -169,8 +214,8 @@ function ManageFaculty() {
           </thead>
 
           <tbody>
-            {faculty.length > 0 ? (
-              faculty.map((f) => (
+            {filteredFaculty.length > 0 ? (
+              filteredFaculty.map((f) => (
                 <tr key={f.id}>
                   <td>{f.id}</td>
                   <td>{f.name}</td>
@@ -194,7 +239,11 @@ function ManageFaculty() {
               ))
             ) : (
               <tr>
-                <td colSpan="4">No faculty found</td>
+                <td colSpan="4" className="faculty-empty-message">
+                  {searchTerm.trim()
+                    ? `No faculty found for "${searchTerm}"`
+                    : "No faculty found"}
+                </td>
               </tr>
             )}
           </tbody>
